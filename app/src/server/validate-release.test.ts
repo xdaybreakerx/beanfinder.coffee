@@ -16,7 +16,9 @@ describe("PR release validation in an Actions checkout", () => {
     { base: "1.0.0", proposed: "1.0.0", changesData: false, succeeds: true },
     { base: "1.0.0", proposed: "1.0.1", changesData: true, dataFile: 'reviewed-places', succeeds: true },
     { base: "1.0.1", proposed: "1.0.1", changesData: true, dataFile: 'reviewed-places', succeeds: false },
-    { base: "1.0.0", proposed: "1.0.0", changesData: false, branch: "feat/fixture", succeeds: false },
+    { base: "1.0.0", proposed: "1.0.0", changesData: false, branch: "feat/fixture", succeeds: true },
+    { base: "1.0.1", proposed: "1.0.0", changesData: false, branch: "feat/fixture", succeeds: false },
+    { base: "1.0.0", proposed: "1.0.2", changesData: false, branch: "fix/fixture", succeeds: false },
     { base: "1.0.0", proposed: "1.0.1", changesData: false, branch: "fix/fixture", succeeds: true },
     { base: "1.0.0", proposed: "1.1.0", changesData: false, branch: "feat/fixture", succeeds: true },
     { base: "1.0.0", proposed: "2.0.0", changesData: false, branch: "feat/fixture", succeeds: true },
@@ -58,6 +60,6 @@ describe("PR release validation in an Actions checkout", () => {
       env: { ...process.env, GITHUB_EVENT_NAME: "pull_request", DATA_PR_BRANCH: branch },
     });
     expect(result.status).toBe(succeeds ? 0 : 1);
-    expect(succeeds ? result.stdout : result.stderr).toContain(succeeds ? `root version ${proposed}` : branch.startsWith("forms/") ? "must be 1.0.2 against current main" : "PR version must be the next");
+    expect(succeeds ? result.stdout : result.stderr).toContain(succeeds ? `root version ${proposed}` : branch.startsWith("forms/") ? "must be 1.0.2 against current main" : "PR version must match current main");
   });
 });
