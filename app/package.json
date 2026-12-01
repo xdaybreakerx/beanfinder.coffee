@@ -18,7 +18,7 @@
     "validate:release": "node src/scripts/validate-release.mjs"
   },
   "dependencies": {
-    "@astrojs/netlify": "^8.2.6",
+    "@astrojs/netlify": "^8.2.14",
     "@astrojs/react": "^7.0.0",
     "@astrojs/sitemap": "^3.7.4",
     "@googlemaps/js-api-loader": "^2.1.3",
