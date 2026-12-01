@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: app
@@ -37,12 +37,62 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - name: Summarize verification failure
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    name: e2e (${{ matrix.project }})
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v7
         if: failure()
+        with:
+          name: playwright-${{ matrix.project }}
+          path: app/test-results
+          retention-days: 7
+
+  # Required status check: passes only when every job above passed.
+  verify:
+    needs: [checks, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require all verification jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          printf '%s\n' '## Verification failed' 'Inspect the failed step above, fix the branch, and rerun verification before merging. PR versions must match current main or be its next patch/minor/major; data PRs use the next patch.' >> "$GITHUB_STEP_SUMMARY"
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              printf '%s\n' '## Verification failed' 'Inspect the failed job, fix the branch, and rerun verification before merging. PR versions must match current main or be its next patch/minor/major; data PRs use the next patch.' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          done
 
   release:
     needs: verify

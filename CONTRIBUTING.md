@@ -73,7 +73,7 @@ The public form creates a `forms/<submission-id>` PR rather than editing main. R
 
 Use a focused branch based on current main. Describe the resulting behavior and relevant validation; check both themes and narrow layouts for visible changes. Keep credentials, raw provider responses, private submissions and generated build/test artifacts out of commits.
 
-Main requires a reviewed PR and the `verify` check against current main. CI installs the lockfile and runs data/release validation, TypeScript, unit tests, build and desktop/mobile browser tests. Netlify supplies a deploy preview for hosted checks.
+Main requires a reviewed PR and the `verify` check against current main. CI installs the lockfile and runs data/release validation, TypeScript, unit tests and build in one job, and desktop/mobile browser tests in parallel jobs; the `verify` job passes only when all of them do. Dependabot groups npm security updates into a single PR. Netlify supplies a deploy preview for hosted checks.
 
 Versions track directory releases. Data changes (new or updated roasters) increment the patch: after `2.0.0`, the next data PR proposes `2.0.1`. Code, documentation, configuration and dependency PRs (including Dependabot) keep main's version by default and ship in the next data release's notes; bump a minor or major only when a change deserves its own release. When bumping, update these three roots together:
 
