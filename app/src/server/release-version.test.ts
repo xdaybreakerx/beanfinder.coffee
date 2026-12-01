@@ -7,7 +7,7 @@ const lock = { name: pkg.name, version: pkg.version, lockfileVersion: 3, package
 const files = () => ({ [PACKAGE_PATH]: JSON.stringify(pkg, null, 2) + "\n", [LOCK_PATH]: JSON.stringify(lock, null, 2) + "\n" });
 
 describe("app PR release versioning", () => {
-  it.each(["1.0.1", "1.1.0", "2.0.0"])("accepts the next release %s", version => {
+  it.each(["1.0.0", "1.0.1", "1.1.0", "2.0.0"])("accepts main's version or the next release %s", version => {
     const proposed = files();
     const nextLock = JSON.parse(proposed[LOCK_PATH]);
     nextLock.version = nextLock.packages[""].version = version;
@@ -15,13 +15,13 @@ describe("app PR release versioning", () => {
     proposed[LOCK_PATH] = JSON.stringify(nextLock);
     expect(() => validateAppRelease(proposed, files())).not.toThrow();
   });
-  it.each(["1.0.0", "0.9.9", "1.0.2", "1.1.1", "2.0.1"])("rejects unchanged, stale or skipped versions: %s", version => {
+  it.each(["0.9.9", "1.0.2", "1.1.1", "2.0.1"])("rejects stale or skipped versions: %s", version => {
     const proposed = files();
     const nextLock = JSON.parse(proposed[LOCK_PATH]);
     nextLock.version = nextLock.packages[""].version = version;
     proposed[PACKAGE_PATH] = JSON.stringify({ ...pkg, version });
     proposed[LOCK_PATH] = JSON.stringify(nextLock);
-    expect(() => validateAppRelease(proposed, files())).toThrow("PR version must be the next");
+    expect(() => validateAppRelease(proposed, files())).toThrow("PR version must match current main");
   });
 });
 
