@@ -33,9 +33,10 @@ export function validateAppRelease(files: Record<string, string>, base: Record<s
   const version = readReleaseVersion(files);
   const baseVersion = readReleaseVersion(base);
   const [major, minor] = baseVersion.split(".").map(Number);
-  const allowed = [nextPatchVersion(baseVersion), `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
+  // Versions track directory releases; code, docs and dependency PRs may keep main's version.
+  const allowed = [baseVersion, nextPatchVersion(baseVersion), `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
   if (!allowed.includes(version)) {
-    throw new Error(`PR version must be the next patch, minor or major after current main (${baseVersion}); found ${version}. Run npm version patch (or minor/major) --no-git-tag-version --ignore-scripts from app/ and commit both version files.`);
+    throw new Error(`PR version must match current main (${baseVersion}) or be its next patch, minor or major; found ${version}. Keep main's version, or run npm version patch (or minor/major) --no-git-tag-version --ignore-scripts from app/ and commit both version files.`);
   }
 }
 

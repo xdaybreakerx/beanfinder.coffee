@@ -34,7 +34,7 @@ Run commands from `app/`:
 | Command | Checks |
 | --- | --- |
 | `npm run validate:data` | Business/location identities, websites, classification, sources and references |
-| `npm run validate:release` | Matching stable package/lockfile roots; version bumps against current main for PRs in CI |
+| `npm run validate:release` | Matching stable package/lockfile roots; version unchanged or bumped against current main for PRs in CI |
 | `npm run check` | Astro type generation and TypeScript |
 | `npm test` | Directory, map and form/recovery unit tests |
 | `npm run build` | Data validation and the production Netlify build |
@@ -75,12 +75,12 @@ Use a focused branch based on current main. Describe the resulting behavior and 
 
 Main requires a reviewed PR and the `verify` check against current main. CI installs the lockfile and runs data/release validation, TypeScript, unit tests, build and desktop/mobile browser tests. Netlify supplies a deploy preview for hosted checks.
 
-Each code, documentation or configuration PR must include the next patch, minor or major version after current main. Use a patch by default, a minor for new features, and a major for breaking changes. Data changes increment only the patch: after `2.0.0`, the next data PR proposes `2.0.1`. Update these three roots together:
+Versions track directory releases. Data changes (new or updated roasters) increment the patch: after `2.0.0`, the next data PR proposes `2.0.1`. Code, documentation, configuration and dependency PRs (including Dependabot) keep main's version by default and ship in the next data release's notes; bump a minor or major only when a change deserves its own release. When bumping, update these three roots together:
 
 - `app/package.json` → `version`
 - `app/package-lock.json` → `version`
 - `app/package-lock.json` → `packages[""].version`
 
-From `app/`, run `npm version patch --no-git-tag-version --ignore-scripts` (or `minor`/`major`) and commit both version files with the PR. This command does not update dependencies or create a tag. Form automation reads current main and prepares the next patch atomically with its data/receipt; duplicates and explanation-only form corrections do not bump. Dependabot PRs get the next patch after current main from the `Dependabot version bump` workflow, which re-applies it whenever Dependabot rebases; comment `@dependabot rebase` if main moves ahead of an open update. If main advances while a PR is open, reconcile its changes and versions against current main and rerun CI.
+From `app/`, run `npm version patch --no-git-tag-version --ignore-scripts` (or `minor`/`major`) and commit both version files with the PR. This command does not update dependencies or create a tag. Form automation reads current main and prepares the next patch atomically with its data/receipt; duplicates and explanation-only form corrections do not bump. If main advances while a bumped PR is open, reconcile its changes and versions against current main and rerun CI.
 
 After merge, the `release` job waits for main verification to pass and for production's `/release.json` build stamp to match that exact commit, version and production context. It then automatically creates the matching `vX.Y.Z` tag and GitHub release with generated notes. No extra release PR or token is required. Runtime coordinate refreshes never change Git or release versions. See [operations](docs/operations.md#release-versioning) for retries and deployment failures.
