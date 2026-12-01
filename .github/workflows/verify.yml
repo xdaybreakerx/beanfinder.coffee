@@ -42,7 +42,7 @@ jobs:
       - name: Summarize verification failure
         if: failure()
         run: |
-          printf '%s\n' '## Verification failed' 'Inspect the failed step above, fix the branch, and rerun verification before merging. PRs must bump the version against current main; data PRs use the next patch.' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' '## Verification failed' 'Inspect the failed step above, fix the branch, and rerun verification before merging. PR versions must match current main or be its next patch/minor/major; data PRs use the next patch.' >> "$GITHUB_STEP_SUMMARY"
 
   release:
     needs: verify
