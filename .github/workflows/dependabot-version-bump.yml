@@ -1,0 +1,84 @@
+name: Dependabot version bump
+
+# Dependabot PRs only touch dependencies, so they fail `validate:release`.
+# This adds the next patch version after current main to the PR branch.
+# It re-runs whenever Dependabot opens, rebases or recreates the PR, so the
+# bump follows main as it advances.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  bump:
+    # Only Dependabot's own pushes; our bump commit is not by Dependabot, so it can't loop.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      # Optional Dependabot secret (Settings → Secrets and variables → Dependabot):
+      # a fine-grained PAT with Contents: read/write on this repo. Pushes made with it
+      # trigger the normal `verify` PR run. Without it, the default token is used and
+      # `verify` is dispatched manually, because GITHUB_TOKEN pushes don't trigger workflows.
+      BUMP_TOKEN: ${{ secrets.DEPENDABOT_BUMP_TOKEN }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.DEPENDABOT_BUMP_TOKEN || github.token }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Set next patch after main
+        id: bump
+        working-directory: app
+        run: |
+          git fetch --no-tags origin "${{ github.event.pull_request.base.ref }}"
+          base_version=$(git show FETCH_HEAD:app/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+          current_version=$(node -p 'require("./package.json").version')
+          target=$(node -p '
+            const v = process.argv[1];
+            if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v)) throw new Error(`Main version ${v} is not stable major.minor.patch`);
+            const [a, b, c] = v.split(".").map(Number);
+            `${a}.${b}.${c + 1}`;
+          ' "$base_version")
+          echo "main=$base_version branch=$current_version target=$target"
+          if [ "$current_version" = "$target" ]; then
+            echo "Already at $target."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Updates package.json and both lockfile roots; no install, no scripts, no tag.
+          npm version "$target" --no-git-tag-version --ignore-scripts --allow-same-version
+          GITHUB_EVENT_NAME= npm run validate:release   # checks the three roots match
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "version=$target" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/package.json app/package-lock.json
+          git commit -m "chore(release): bump version to ${{ steps.bump.outputs.version }}"
+          git push origin "HEAD:$BRANCH"
+
+      - name: Run verify on the bumped commit
+        if: steps.bump.outputs.changed == 'true' && env.BUMP_TOKEN == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run verify.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
