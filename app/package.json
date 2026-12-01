@@ -1,7 +1,7 @@
 {
   "name": "australian-coffee-roasters",
   "type": "module",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "engines": {
     "node": ">=26.10.0 <27"
   },
@@ -25,7 +25,7 @@
     "@googlemaps/markerclusterer": "^2.6.2",
     "@netlify/blobs": "10.7.13",
     "@vis.gl/react-google-maps": "^1.10.1",
-    "astro": "^7.3.5",
+    "astro": "^7.4.13",
     "dotenv": "^18.0.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
