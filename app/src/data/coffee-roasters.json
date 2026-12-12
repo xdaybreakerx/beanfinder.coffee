@@ -941,6 +941,20 @@
     }
   },
   {
+    "businessId": "biz-form-6b1d025b1588cdb4c3299625",
+    "provenance": {
+      "source": "community-submission",
+      "receipt": ".github/form-submissions/6b1d025b1588cdb4c3299625.json",
+      "proposedAt": "2026-12-12T08:14:22.344Z",
+      "verifiedAt": null
+    },
+    "Name": "Hills District Coffee Co.",
+    "Website": "https://hdcoffeeco.com.au/",
+    "State": "NSW",
+    "hasCafe": false,
+    "multiRoaster": false
+  },
+  {
     "businessId": "biz-honeybird-coffee",
     "Name": "Honeybird Coffee",
     "Website": "https://honeybirdcoffee.com.au/",
