@@ -1,0 +1,17 @@
+{
+  "submission": {
+    "id": "6b1d025b1588cdb4c3299625",
+    "type": "recommendation",
+    "name": "Hills District Coffee Co.",
+    "website": "https://hdcoffeeco.com.au/",
+    "state": "NSW",
+    "hasCafe": false,
+    "multiRoaster": false,
+    "details": "Hills District Coffee Co. is an online coffee roaster in Sydney’s Hills District, NSW. The range includes small-batch blends, single origins, Colombian decaf and three-blend taster packs, with delivery across Australia."
+  },
+  "explanationOnly": false,
+  "release": {
+    "previousVersion": "2.0.6",
+    "version": "2.0.7"
+  }
+}
