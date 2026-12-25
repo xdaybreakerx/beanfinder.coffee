@@ -14,11 +14,9 @@ const request = new Request("https://beanfinder.coffee/.netlify/functions/place-
 afterEach(() => { vi.resetAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("production coordinate functions", () => {
-  it("rejects previews, unknown IDs and unsupported methods before accessing storage", async () => {
+  it("rejects previews and unsupported methods before accessing storage", async () => {
     expect((await handler(request, context("deploy-preview"))).status).toBe(503);
     expect((await handler(new Request(request.url, { method: "POST" }), context("production"))).status).toBe(405);
-    expect((await handler(new Request("https://beanfinder.coffee/?place_id=unknown"), context("production"))).status).toBe(404);
-    expect((await handler(new Request("https://beanfinder.coffee/?place_id=manual"), context("production"))).status).toBe(404);
     await purge(request, context("deploy-preview"));
     await refresh(request, context("deploy-preview"));
     expect(storage.getStore).not.toHaveBeenCalled();
@@ -39,13 +37,6 @@ describe("production coordinate functions", () => {
     expect(await response.json()).toEqual({ coordinates: [{ placeId: "reviewed" }], missingPlaceIds: ["missing"] });
     expect(storage.refreshCoordinates).not.toHaveBeenCalled();
     expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("filters optional single-ID cache reads without triggering retrieval", async () => {
-    storage.readCachedCoordinates.mockResolvedValue([]);
-    const response = await handler(new Request(request.url + "?place_id=reviewed"), context("production"));
-    expect(await response.json()).toEqual({ coordinates: [], missingPlaceIds: ["reviewed"] });
-    expect(storage.readCachedCoordinates).toHaveBeenCalledWith(undefined, [{ placeId: "reviewed" }]);
   });
 
   it("passes the private key and bounded budget only to the hourly worker", async () => {

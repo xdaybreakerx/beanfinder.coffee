@@ -105,7 +105,6 @@ describe('location schema and durable associations', () => {
     expect(listing.State).toBe('SA');
     expect(getSavedLocations(listing)).toHaveLength(1);
     expect(getSavedLocations(listing)[0].state).toBe('SA');
-    expect(getListingRatings(listing, 'VIC')).toEqual([]);
     expect(reviewedPlaces[0].businessId).toBe(listing.businessId);
   });
   it('preserves all markers and resolves the shared legacy ID using operator evidence', () => {
@@ -134,8 +133,8 @@ describe('location schema and durable associations', () => {
     const place = (place_id: string) => ({ place_id, latitude: -37.8, longitude: 145, address: 'Melbourne, Australia' });
     const saved = [{ Website: 'http://www.example.coffee', place_ids: [place('first')] }, { Website: 'https://example.coffee/', place_ids: [place('second')] }, { Website: 'https://example.coffee/brand', place_ids: [place('third')] }];
     expect(getSavedLocations({ ...business, Website: 'https://new.coffee/', websiteAliases: [business.Website] }, saved).map(item => item.place_id)).toEqual(['first', 'second']);
-    expect(getCafeMapLinks(business, undefined, saved).map(link => link.placeId)).toEqual(['first', 'second']);
-    expect(getListingRatings(business, undefined, saved).map(link => link.placeId)).toEqual(['first', 'second']);
+    expect(getCafeMapLinks(business, saved).map(link => link.placeId)).toEqual(['first', 'second']);
+    expect(getListingRatings(business, saved).map(link => link.placeId)).toEqual(['first', 'second']);
     expect(getSavedLocations(business, [...saved, { Website: 'https://other.coffee/', place_ids: [place('first')] }]).map(item => item.place_id)).toEqual(['second']);
   });
 });

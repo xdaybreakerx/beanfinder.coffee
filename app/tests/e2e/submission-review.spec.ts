@@ -14,7 +14,6 @@ test('a review-only score keeps an online listing without a fabricated address o
   test.skip(!business, 'No rating-only online business in this directory revision');
   const review = records.filter(record => record.businessId === business!.businessId)
     .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))[0];
-  await page.route('https://www.googletagmanager.com/**', route => route.abort());
   await page.goto(`/roasters/?q=${encodeURIComponent(business!.Name)}`);
   const row = page.locator(`.roaster-row[data-business-id="${business!.businessId}"]:visible`);
   await expect(row).toHaveCount(1);

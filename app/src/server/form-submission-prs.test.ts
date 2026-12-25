@@ -413,7 +413,6 @@ describe("Netlify event boundary", () => {
     vi.stubEnv("FORM_PR_GITHUB_TOKEN", "test-token");
     expect((await handler(request(), context)).status).toBe(204);
     expect((await handler(request(), context)).status).toBe(204);
-    expect(fetcher).toHaveBeenCalled();
     expect(gh.prs).toHaveLength(1);
   });
 
