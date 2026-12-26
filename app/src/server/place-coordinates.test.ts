@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { COORDINATE_TTL, getCoordinates, monthlyLimit, purgeExpiredCoordinates, readCachedCoordinates, refreshCoordinates, REFRESH_AHEAD, validCoordinates, type CoordinateStore } from "./place-coordinates";
+import { getCoordinates, monthlyLimit, purgeExpiredCoordinates, readCachedCoordinates, refreshCoordinates, REFRESH_AHEAD, type CoordinateStore } from "./place-coordinates";
+import { COORDINATE_TTL, validCoordinates } from "../utils/placeCoordinates";
 import { validateReviewedPlaces, type ReviewedPlace } from "../utils/reviewedPlaces";
 
 const place: ReviewedPlace & { placeId: string } = { locationId: "loc-reviewed", businessId: "biz-reviewed", hasCafe: true, placeId: "reviewed-id", Name: "Reviewed Coffee", Website: "https://coffee.example/", state: "VIC", countryCode: "AU", source: { url: "https://coffee.example/locations", reviewedAt: "2026-10-01T00:00:00Z" } };

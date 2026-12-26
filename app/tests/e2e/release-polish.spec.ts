@@ -1,5 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+
+async function expectNoHorizontalOverflow(page: Page) {
+  for (const fontSize of ['16px', '32px']) {
+    await page.evaluate(value => document.documentElement.style.fontSize = value, fontSize);
+    for (const width of [320, 375, 414]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    }
+  }
+}
 
 test('route metadata uses the apex origin and analytics is absent', async ({ page }) => {
   const analytics: string[] = [];
@@ -47,26 +57,14 @@ for (const theme of ['caramellatte', 'coffee']) {
     expect((await shell.boundingBox())!.height).toBeCloseTo(before, 0);
     await expect(shell.getByRole('link', { name: 'Explore the directory' })).toHaveAttribute('href', '/roasters/');
     expect(await page.evaluate(() => (window as typeof window & { locationRequests: number }).locationRequests)).toBe(0);
-    for (const fontSize of ['16px', '32px']) {
-      await page.evaluate(value => document.documentElement.style.fontSize = value, fontSize);
-      for (const width of [320, 375, 414]) {
-        await page.setViewportSize({ width, height: 900 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-      }
-    }
+    await expectNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
   });
   test(`policy pages and footer links fit narrow screens and enlarged text in ${theme}`, async ({ page }) => {
     await page.addInitScript(value => localStorage.setItem('theme', value), theme);
     for (const path of ['/privacy/', '/terms/']) {
       await page.goto(path);
-      for (const fontSize of ['16px', '32px']) {
-        await page.evaluate(value => document.documentElement.style.fontSize = value, fontSize);
-        for (const width of [320, 375, 414]) {
-          await page.setViewportSize({ width, height: 900 });
-          expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-        }
-      }
+      await expectNoHorizontalOverflow(page);
       await expect(page.locator('footer').getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute('href', '/privacy/');
       await expect(page.locator('footer').getByRole('link', { name: 'Terms of use', exact: true })).toHaveAttribute('href', '/terms/');
     }

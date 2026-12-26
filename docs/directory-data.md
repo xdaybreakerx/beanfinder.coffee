@@ -8,7 +8,7 @@
 
 ## Fill in a submission
 
-The submission PR already creates the business entry. To add an address, rating or marker, copy [`PR-submission-template.json`](../PR-submission-template.json), fill it in, and paste the **whole object** into the array in `app/src/data/reviewed-places.json`. For an existing branch, update its entry instead of appending a duplicate. Bean Junction's business ID and basic details are prefilled in this branch's template. Its reviewed 4.5 score and Google review source are recorded in the data; its address, place ID and coordinates remain unknown.
+The submission PR already creates the business entry. To add an address, rating or marker, copy [`PR-submission-template.json`](../PR-submission-template.json), fill it in, and paste the **whole object** into the array in `app/src/data/reviewed-places.json`. For an existing branch, update its entry instead of appending a duplicate. Bean Junction's business ID and basic details are prefilled in the template. Its reviewed 4.5 score and Google review source are recorded in the data; its address, place ID and coordinates remain unknown.
 
 - Keep the PR's `businessId`. Give each branch a unique `loc-...` ID, or preserve its existing ID. Set `hasCafe` for that branch; a roastery without a cafe can still have an address, rating and marker. Also review the business-level cafe flag in the PR if it needs correcting.
 - Fill `address` as `street, locality STATE postcode, Australia`. Omit an unknown postcode. If only a confirmed place ID is available, remove `address` rather than keeping a placeholder.

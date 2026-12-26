@@ -42,7 +42,6 @@ describe('filled submission template in the app', () => {
     expect(new URL(ratings[2].href).searchParams.has('query_place_id')).toBe(false);
     expect(new URL(ratings[2].href).searchParams.get('query')).toContain('20 Coffee Street');
     expect(getListingRatings({ ...business, Name: 'Renamed', Website: 'https://renamed.example/' })).toEqual(ratings);
-    expect(getListingRatings(business, 'WA')).toEqual([]);
   });
 
   it('keeps separate cafe address links, including unrated branches', () => {

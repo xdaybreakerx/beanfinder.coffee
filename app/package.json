@@ -10,7 +10,6 @@
     "test:e2e": "playwright test",
     "check": "astro sync && tsc --noEmit",
     "dev": "astro dev",
-    "start": "astro dev",
     "build": "npm run validate:data && astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -26,7 +25,6 @@
     "@netlify/blobs": "10.7.13",
     "@vis.gl/react-google-maps": "^1.10.1",
     "astro": "^7.4.13",
-    "dotenv": "^18.0.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

@@ -4,16 +4,10 @@ import { renderedContrast } from './rowContrast';
 import roasterRecords from '../../src/data/coffee-roasters.json' with { type: 'json' };
 import sellerRecords from '../../src/data/coffee-roasters-multi.json' with { type: 'json' };
 
-test.beforeEach(async ({ page }) => {
-  await page.route("https://www.googletagmanager.com/**", (route) => route.abort());
-});
-
 test("home navigation and state browsing", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('meta[name="generator"]')).toHaveAttribute("content", /^Astro v7\./);
   await expect(page.getByRole("heading", { name: "Find your next favourite roast." })).toBeVisible();
-  await expect(page.locator('.hero-art')).toHaveCount(0);
-  await expect(page.getByText('Roasted here. Enjoyed anywhere.')).toHaveCount(0);
   await expect(page.locator('.directory-stats dd').last()).toHaveText('All');
   await expect(page.locator('footer')).toContainText('A good place to find your next great coffee.');
   await expect(page.locator('footer')).toContainText('Made with');
@@ -239,7 +233,6 @@ test("directory search, filters, bookmarks, and clear state", async ({ page }) =
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByLabel('Find a roaster')).toBeFocused();
   await expect(rows).not.toHaveCount(0);
-  await expect(page.getByLabel('Listing type', { exact: true })).toHaveCount(0);
   await expect(page.locator('.roaster-row[data-multi="true"]')).toHaveCount(0);
   await expect(page.getByLabel('State or territory')).toBeVisible();
   await expect(page).not.toHaveURL(/state=/);

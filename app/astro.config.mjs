@@ -4,10 +4,8 @@ import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import netlify from "@astrojs/netlify";
 
-// Determine if we're in a production environment
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Use different site URLs based on the environment
 const siteUrl = isProduction ? 'https://beanfinder.coffee' // Canonical production origin
 : process.env.DEV_SITE_URL || 'http://localhost:4321'; // Local development URL
 
@@ -15,7 +13,6 @@ const siteUrl = isProduction ? 'https://beanfinder.coffee' // Canonical producti
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
-  // Use the dynamically selected site URL
   integrations: [sitemap({
     // Server-rendered routes cannot be inferred by the sitemap integration.
     customPages: ['/', '/roasters/', '/map/', '/submit/', '/privacy/', '/terms/'].map(path => new URL(path, siteUrl).href),

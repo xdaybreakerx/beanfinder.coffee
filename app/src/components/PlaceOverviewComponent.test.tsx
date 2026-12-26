@@ -11,7 +11,7 @@ vi.mock("@vis.gl/react-google-maps", () => { const places = {
     fetchFields = mocks.fetchFields;
   },
 }; return { useMapsLibrary: () => places }; });
-beforeEach(() => { mocks.country = "AU"; mocks.fetchFields.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { mocks.country = "AU"; mocks.address = "1 Coffee Street, Melbourne VIC, Australia"; mocks.fetchFields.mockReset().mockResolvedValue(undefined); });
 afterEach(cleanup);
 it('shows reviewed address and rating without requesting Places details or reserving a request', async () => {
   const reserveDetails = vi.fn(() => true);
@@ -51,11 +51,17 @@ it.each(["failure", "foreign", "limit"])("preserves Maps links when current deta
   expect(view.getByRole("status").textContent).not.toBe("");
   if (kind === "limit") expect(mocks.fetchFields).not.toHaveBeenCalled();
 });
-it("discards a response arriving after the selected place closes", async () => {
+it("discards a response arriving after the selected place changes", async () => {
+  const [first, second] = mapPlaces.filter(place => !place.address && !place.manualCoordinates);
   let finish: () => void;
-  mocks.fetchFields.mockReturnValue(new Promise<void>(resolve => { finish = resolve; }));
-  const view = render(<PlaceOverviewComponent place={mapPlaces[0]} reserveDetails={() => true} />);
-  view.unmount();
+  mocks.address = "1 First Street, Melbourne VIC, Australia";
+  mocks.fetchFields.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
+  const view = render(<PlaceOverviewComponent place={first} reserveDetails={() => true} />);
+  mocks.address = "2 Second Street, Sydney NSW, Australia";
+  view.rerender(<PlaceOverviewComponent place={second} reserveDetails={() => true} />);
+  await act(async () => {});
+  expect(view.getByText("2 Second Street, Sydney NSW, Australia")).toBeTruthy();
   await act(async () => finish!());
-  expect(view.container.textContent).toBe("");
+  expect(view.queryByText("1 First Street, Melbourne VIC, Australia")).toBeNull();
+  expect(view.getByText("2 Second Street, Sydney NSW, Australia")).toBeTruthy();
 });

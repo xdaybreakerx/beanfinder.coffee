@@ -183,7 +183,6 @@ h1, .section-heading h2, .discovery-note h2 { font-family: Georgia, "Times New R
 .roaster-form .ring-1 { box-shadow: none; border: 1px solid var(--control-border); background: var(--color-base-100); }
 .roaster-form input[type="text"], .roaster-form input[type="url"] { width: 100%; min-height: 48px; padding: 10px 12px; }
 .roaster-form select, .roaster-form textarea { background: var(--color-base-100); border-color: var(--control-border); width: 100%; max-width: none; min-height: 48px; }
-.roaster-form .dropdown-content { width: 100%; padding: 0; background: transparent; box-shadow: none; }
 .roaster-form > form > .space-y-12 > .border-b { border-bottom: 0; padding-bottom: 0; }
 .roaster-form label:has(input[type="radio"]) { min-height: 44px; }
 .roaster-form #submission-error { color: var(--status-error); }

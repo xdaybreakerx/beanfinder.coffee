@@ -55,7 +55,7 @@ Verify the schedules and retrieval/expiry timestamps after production configurat
 
 ## Release versioning
 
-Versions track directory releases. Data changes increment only the patch. Code, documentation, configuration and dependency PRs keep main's version by default; bump minor or major only for a change that deserves its own release. Update `app/package.json`, `app/package-lock.json` and its root package version together. Duplicate recommendations and explanation-only form corrections do not bump. Runtime coordinate refreshes never change Git or versions.
+When to bump, and the three version roots to update together, are in [CONTRIBUTING](../CONTRIBUTING.md#pull-requests-and-versions).
 
 Form PRs automatically propose the next patch after current main. If main advances, reconcile data conflicts and all three version roots before rerunning `verify`. Two pending proposals may initially share a patch; review them independently. To bump an ordinary PR, run `npm version minor --no-git-tag-version --ignore-scripts` (or `major`) from `app/` and commit both version files. PR verification checks the merged result against current main, so a stale or skipped version blocks merging; unchanged is allowed outside form PRs.
 

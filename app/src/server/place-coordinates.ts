@@ -1,6 +1,4 @@
 import { COORDINATE_TTL, validCoordinates, type Coordinates } from "../utils/placeCoordinates";
-export { COORDINATE_TTL, validCoordinates } from "../utils/placeCoordinates";
-export type { Coordinates } from "../utils/placeCoordinates";
 import type { MapPlace } from "../utils/mapPlaces";
 
 const COOLDOWN = 60_000;

@@ -27,7 +27,6 @@ const socialImageAlt = "BeanFinder — Australian coffee directory, beside a cer
     <link rel="canonical" href={metadata.canonical} />
     {(Astro.props.noindex || metadata.noindex) && <meta name="robots" content="noindex, follow" />}
 
-    <!-- Open Graph meta tags -->
     <meta
       property="og:title"
       content={title}
@@ -62,8 +61,6 @@ const socialImageAlt = "BeanFinder — Australian coffee directory, beside a cer
     <a href="#main-content" class="skip-link">Skip to content</a>
     <header>
       <Header />
-      <!-- Named slot for dynamic content -->
-      <slot name="header-content" />
     </header>
     <main id="main-content" class="site-main" tabindex="-1">
       <slot />
