@@ -87,6 +87,16 @@ describe("forward-looking coordinates", () => {
     expect(monthlyLimit("5000")).toBe(1000);
   });
 
+  it.each([NaN, Infinity, -Infinity, -1, 0, 0.5])("fails closed without reading budget or fetching for invalid limit %s", async limit => {
+    const { options, entries, fetcher } = setup();
+    const getWithMetadata = vi.spyOn(options.store, "getWithMetadata");
+    expect(await getCoordinates(place.placeId, { ...options, limit })).toEqual({ status: 503 });
+    expect(await refreshCoordinates({ ...options, limit })).toEqual({ processed: 0, refreshed: 0, failed: 0, disabled: true });
+    expect(getWithMetadata).not.toHaveBeenCalled();
+    expect(entries.has("request-budget")).toBe(false);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("atomically limits concurrent requests and duplicate refreshes, including failed attempts", async () => {
     const { options, fetcher, advance } = setup();
     const places = [place, { ...place, placeId: "second" }, { ...place, placeId: "third" }];
