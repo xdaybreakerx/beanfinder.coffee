@@ -27,6 +27,10 @@ export function monthlyLimit(raw?: string): number {
   return raw && /^\d+$/.test(raw) ? Math.min(Number(raw), 1000) : 0;
 }
 
+function normalizeLimit(value: number): number {
+  return Number.isFinite(value) ? Math.min(Math.floor(value), 1000) : 0;
+}
+
 export async function purgeExpiredCoordinates(store: CoordinateStore, now = Date.now()) {
   const { blobs } = await store.list({ prefix: "coordinates/" });
   const expired = blobs.filter(({ key }) => {
@@ -102,9 +106,8 @@ export async function getCoordinates(placeId: string, options: {
       }
       await options.store.delete(key);
     }
-    if (!options.apiKey || options.limit <= 0) return { status: 503 };
-    const limit = Math.min(Math.floor(options.limit), 1000);
-    if (!Number.isFinite(limit)) return { status: 429 };
+    const limit = normalizeLimit(options.limit);
+    if (!options.apiKey || limit <= 0) return { status: 503 };
     reservation = await reserveRequest(options.store, placeId, now(), limit);
     if (reservation === false) return { status: 429 };
     const response = await (options.fetch ?? fetch)(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
@@ -140,7 +143,8 @@ export async function getCoordinates(placeId: string, options: {
 export async function refreshCoordinates(options: Parameters<typeof getCoordinates>[1]) {
   const now = options.now ?? Date.now;
   await purgeExpiredCoordinates(options.store, now());
-  if (!options.apiKey || options.limit <= 0) return { processed: 0, refreshed: 0, failed: 0, disabled: true };
+  const limit = normalizeLimit(options.limit);
+  if (!options.apiKey || limit <= 0) return { processed: 0, refreshed: 0, failed: 0, disabled: true };
   const cached = new Map((await readCachedCoordinates(options.store, options.places, now())).map(place => [place.placeId, place]));
   const budget = await options.store.getWithMetadata("request-budget", { type: "json" });
   if (budget && !validBudget(budget.data)) return { processed: 0, refreshed: 0, failed: 0, disabled: true };
@@ -160,7 +164,7 @@ export async function refreshCoordinates(options: Parameters<typeof getCoordinat
   }).slice(0, REFRESH_BATCH_SIZE);
   const results: Array<Awaited<ReturnType<typeof getCoordinates>>> = [];
   for (let offset = 0; offset < due.length; offset += 2) {
-    results.push(...await Promise.all(due.slice(offset, offset + 2).map(place => getCoordinates(place.placeId, { ...options, refreshAhead: REFRESH_AHEAD }))));
+    results.push(...await Promise.all(due.slice(offset, offset + 2).map(place => getCoordinates(place.placeId, { ...options, limit, refreshAhead: REFRESH_AHEAD }))));
   }
   return { processed: due.length, refreshed: results.filter(result => result.status === 200).length,
     failed: results.filter(result => result.status !== 200).length, disabled: false };
