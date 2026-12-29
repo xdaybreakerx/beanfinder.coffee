@@ -42,6 +42,20 @@ Run commands from `app/`:
 
 Before the first browser run, install its browser with `npx playwright install chromium`. Browser tests launch an isolated local server on port 48765 and intercept form submissions; do not submit production forms as test data. Maps fixtures cover failures, limits and location-denial behavior. Live Google Maps, actual Safari/iOS and assistive technology need separate manual checks when their behavior changes.
 
+## Secret scanning
+
+Gitleaks runs in CI against repository history. To opt in to the staged-file pre-commit check, install Gitleaks and run:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Remove the local opt-in with `git config --unset core.hooksPath`. The fixture check uses only a generated temporary value and suppresses scanner findings:
+
+```sh
+.github/scripts/test-gitleaks-fixtures.sh
+```
+
 ## Project layout
 
 ```text

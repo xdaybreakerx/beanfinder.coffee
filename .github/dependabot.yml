@@ -4,9 +4,25 @@ updates:
     directory: /app
     schedule:
       interval: weekly
-    # Security updates only: 0 turns off routine version-update PRs.
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     groups:
+      npm-compatible:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
       npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-compatible:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+      actions-security:
         applies-to: security-updates
         patterns: ["*"]

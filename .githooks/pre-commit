@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  printf '%s\n' 'Gitleaks is required for the opt-in pre-commit hook. Install it or unset core.hooksPath.' >&2
+  exit 1
+fi
+
+exec gitleaks protect --staged --redact --no-banner
